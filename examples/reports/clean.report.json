@@ -1,0 +1,22 @@
+{
+  "entities": {
+    "bomb": false,
+    "computed_expansion": 0,
+    "declared": 0,
+    "expanded": 0,
+    "external": []
+  },
+  "exit_code": 0,
+  "findings": [],
+  "input": "clean.svg",
+  "metrics": {
+    "chars": 239,
+    "elements": 4,
+    "lines": 7,
+    "max_depth": 2,
+    "sha256": "942ceda13e999d2d"
+  },
+  "tool": "tagmend",
+  "verdict": "CLEAN",
+  "version": "1.0.0"
+}

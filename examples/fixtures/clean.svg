@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="40">
+  <title>clean control</title>
+  <style><![CDATA[ text { fill: #222; } ]]></style>
+  <text x="10" y="20">Tom &amp; Jerry</text>
+</svg>

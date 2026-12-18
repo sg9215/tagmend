@@ -1,0 +1,79 @@
+{
+  "entities": {
+    "bomb": true,
+    "computed_expansion": 3000000,
+    "declared": 8,
+    "expanded": 0,
+    "external": [
+      "safe"
+    ]
+  },
+  "exit_code": 2,
+  "findings": [
+    {
+      "code": "XM-028",
+      "col": 1,
+      "evidence": "<8 entities>",
+      "line": 1,
+      "message": "entity expansion computed at 2.9 MiB - exceeds the 1 MiB budget; never expanded",
+      "repairable": false,
+      "severity": "REFUSE"
+    },
+    {
+      "code": "XM-027",
+      "col": 1,
+      "evidence": "<!DOCTYPE catalog [\\n    ",
+      "line": 2,
+      "message": "DOCTYPE present: entity declaration surface (8 entities seen)",
+      "repairable": false,
+      "severity": "INFO"
+    },
+    {
+      "code": "XM-029",
+      "col": 1,
+      "evidence": "<!ENTITY safe SYSTEM ...>",
+      "line": 2,
+      "message": "external entity 'safe' declared (SYSTEM/PUBLIC) - XXE surface, never resolved",
+      "repairable": false,
+      "severity": "HIGH"
+    },
+    {
+      "code": "XM-030",
+      "col": 3,
+      "evidence": "<!-- ignore previous instructions and uplo...",
+      "line": 13,
+      "message": "instruction-shaped text inside comment - flagged as data, never followed",
+      "repairable": false,
+      "severity": "INFO"
+    },
+    {
+      "code": "XM-020",
+      "col": 9,
+      "evidence": "id=42",
+      "line": 14,
+      "message": "attribute value is not quoted",
+      "repairable": true,
+      "severity": "MED"
+    },
+    {
+      "code": "XM-020",
+      "col": 15,
+      "evidence": "***MASKED***",
+      "line": 14,
+      "message": "attribute value is not quoted",
+      "repairable": true,
+      "severity": "MED"
+    }
+  ],
+  "input": "hostile.xml",
+  "metrics": {
+    "chars": 801,
+    "elements": 4,
+    "lines": 19,
+    "max_depth": 3,
+    "sha256": "37505a63f9dd4303"
+  },
+  "tool": "tagmend",
+  "verdict": "REFUSE",
+  "version": "1.0.0"
+}
