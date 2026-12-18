@@ -1,0 +1,68 @@
+{
+  "entities": {
+    "bomb": false,
+    "computed_expansion": 0,
+    "declared": 0,
+    "expanded": 0,
+    "external": []
+  },
+  "exit_code": 1,
+  "findings": [
+    {
+      "code": "XM-022",
+      "col": 14,
+      "evidence": "runtime",
+      "line": 10,
+      "message": "attribute without '=' and value",
+      "repairable": false,
+      "severity": "MED"
+    },
+    {
+      "code": "XM-022",
+      "col": 21,
+      "evidence": "</scope",
+      "line": 10,
+      "message": "token in start-tag is not name=\"value\"",
+      "repairable": false,
+      "severity": "MED"
+    },
+    {
+      "code": "XM-010",
+      "col": 5,
+      "evidence": "</dependency>",
+      "line": 11,
+      "message": "close </dependency> crosses open <scope>; inner elements stay open",
+      "repairable": true,
+      "severity": "HIGH"
+    },
+    {
+      "code": "XM-008",
+      "col": 3,
+      "evidence": "</properties>",
+      "line": 12,
+      "message": "close tag </properties> matches no open element (expected </dependencies>)",
+      "repairable": true,
+      "severity": "HIGH"
+    },
+    {
+      "code": "XM-010",
+      "col": 1,
+      "evidence": "</project>",
+      "line": 13,
+      "message": "close </project> crosses open <dependencies>; inner elements stay open",
+      "repairable": true,
+      "severity": "HIGH"
+    }
+  ],
+  "input": "mismatched-pom.xml",
+  "metrics": {
+    "chars": 367,
+    "elements": 9,
+    "lines": 14,
+    "max_depth": 4,
+    "sha256": "45745f4c67e347c7"
+  },
+  "tool": "tagmend",
+  "verdict": "BROKEN",
+  "version": "1.0.0"
+}
