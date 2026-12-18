@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.tmp
+.mended.xml
+*.mended.xml
+examples/reports/*.tmp
