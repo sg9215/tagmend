@@ -1,0 +1,77 @@
+{
+  "entities": {
+    "bomb": false,
+    "computed_expansion": 0,
+    "declared": 0,
+    "expanded": 0,
+    "external": []
+  },
+  "exit_code": 1,
+  "findings": [
+    {
+      "code": "XM-002",
+      "col": 1,
+      "evidence": "<rss version=\"2.0\" xmlns:media=\"http://sea...",
+      "line": 2,
+      "message": "element <rss> never closed",
+      "repairable": true,
+      "severity": "HIGH"
+    },
+    {
+      "code": "XM-002",
+      "col": 3,
+      "evidence": "<channel>",
+      "line": 3,
+      "message": "element <channel> never closed",
+      "repairable": true,
+      "severity": "HIGH"
+    },
+    {
+      "code": "XM-015",
+      "col": 79,
+      "evidence": "& recove",
+      "line": 6,
+      "message": "bare '&' in text (must be &amp;)",
+      "repairable": true,
+      "severity": "MED"
+    },
+    {
+      "code": "XM-002",
+      "col": 5,
+      "evidence": "<item>",
+      "line": 7,
+      "message": "element <item> never closed",
+      "repairable": true,
+      "severity": "HIGH"
+    },
+    {
+      "code": "XM-002",
+      "col": 7,
+      "evidence": "<title>",
+      "line": 8,
+      "message": "element <title> never closed",
+      "repairable": true,
+      "severity": "HIGH"
+    },
+    {
+      "code": "XM-001",
+      "col": 1,
+      "evidence": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<rs...",
+      "line": 9,
+      "message": "input ends while at least one construct is still open (truncated document)",
+      "repairable": true,
+      "severity": "HIGH"
+    }
+  ],
+  "input": "truncated-rss.xml",
+  "metrics": {
+    "chars": 341,
+    "elements": 7,
+    "lines": 9,
+    "max_depth": 4,
+    "sha256": "9f9a8a68b05eeccb"
+  },
+  "tool": "tagmend",
+  "verdict": "BROKEN",
+  "version": "1.0.0"
+}
