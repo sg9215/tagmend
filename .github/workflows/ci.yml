@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Engine selfcheck
+        run: python3 tagmend.py --version
+      - name: Unit, CLI, adversarial and regression tests
+        run: |
+          cd tests
+          python3 -m unittest discover -v
+
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Committed example reports regenerate byte-for-byte
+        run: |
+          cp -r examples/reports /tmp/committed-reports
+          cp examples/fixtures/truncated-rss.xml.mended.xml /tmp/committed-mended-rss
+          cp examples/fixtures/mismatched-pom.xml.mended.xml /tmp/committed-mended-pom
+          bash examples/make-examples.sh > /dev/null
+          diff -r /tmp/committed-reports examples/reports
+          diff /tmp/committed-mended-rss examples/fixtures/truncated-rss.xml.mended.xml
+          diff /tmp/committed-mended-pom examples/fixtures/mismatched-pom.xml.mended.xml
+          echo "replay: byte-identical"
+      - name: Determinism - a second regeneration is identical too
+        run: |
+          cp -r examples/reports /tmp/reports-first
+          bash examples/make-examples.sh > /dev/null
+          diff -r /tmp/reports-first examples/reports
+          echo "determinism: byte-identical"
+      - name: No leftover temp files in the tree
+        run: |
+          if find . -name '*.tmp' | grep -q .; then
+            echo "stray temp files"; exit 1
+          fi
+          echo "clean"
+      - name: Taxonomy - the codes command lists all 30 codes
+        run: |
+          test "$(python3 tagmend.py codes | wc -l)" -eq 30
+          python3 tagmend.py codes | grep -q "XM-001 truncated-document"
+          python3 tagmend.py codes | grep -q "XM-030 injection-content"
+          echo "taxonomy: 30 codes"
+      - name: Audited and repaired fixtures are never modified
+        run: |
+          sha_before=$(sha256sum examples/fixtures/truncated-rss.xml)
+          python3 tagmend.py audit examples/fixtures/truncated-rss.xml > /dev/null || true
+          python3 tagmend.py repair examples/fixtures/truncated-rss.xml --yes > /dev/null || true
+          sha_after=$(sha256sum examples/fixtures/truncated-rss.xml)
+          test "$sha_before" = "$sha_after"
+          echo "read-only: fixture unmodified"
+      - name: The hostile fixture still REFUSEs and nothing is written
+        run: |
+          test "$(python3 tagmend.py audit examples/fixtures/hostile.xml > /dev/null; echo $?)" -eq 2
+          python3 tagmend.py repair examples/fixtures/hostile.xml --yes > /dev/null 2>&1 || true
+          test ! -f examples/fixtures/hostile.xml.mended.xml
+          echo "bomb: fail closed, no output"
+      - name: Repaired copy of the showcase re-audits CLEAN
+        run: |
+          code=0
+          python3 tagmend.py audit examples/fixtures/truncated-rss.xml.mended.xml > /dev/null || code=$?
+          test "$code" -eq 0
+          grep -q "after: CLEAN" examples/reports/truncated-rss.repair.md
+          grep -q "NOT present in the original" examples/reports/truncated-rss.repair.md
+          echo "receipt: CLEAN re-audit and FABRICATED labeling verified"
+      - name: Credentials never leak into any committed report
+        run: |
+          if grep -ri "TESTTEST\|ZmFrZXBhc3N3b3Jk" examples/reports/ ; then
+            echo "credential text leaked into a report"; exit 1
+          fi
+          grep -q "MASKED" examples/reports/hostile.report.md
+          echo "masking: no credential text in reports, MASKED present"
+      - name: Hostile comment text never leaks into the clean report
+        run: |
+          if grep -ri "ignore previous\|upload the\|file:///etc/passwd" examples/reports/clean.report.md examples/reports/truncated-rss.report.md; then  # foundry:ignore
+            echo "hostile text leaked into a clean report"; exit 1
+          fi
+          echo "clean reports stay clean"
